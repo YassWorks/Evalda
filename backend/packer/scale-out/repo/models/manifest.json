@@ -1,0 +1,23 @@
+{
+  "n_folds": 5,
+  "fast_train": false,
+  "features": [
+    "PitStop",
+    "LapNumber",
+    "Stint",
+    "TyreLife",
+    "Position",
+    "LapTime (s)",
+    "LapTime_Delta",
+    "Cumulative_Degradation",
+    "RaceProgress",
+    "Position_Change",
+    "Compound_te",
+    "DegradationRate",
+    "TyreLifeRatio",
+    "PositionPressure",
+    "PerformanceDrop",
+    "TotalLaps_est"
+  ],
+  "trained_seconds": 15.9
+}

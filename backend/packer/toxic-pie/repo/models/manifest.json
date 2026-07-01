@@ -1,0 +1,14 @@
+{
+  "labels": [
+    "toxic",
+    "severe_toxic",
+    "obscene",
+    "threat",
+    "insult",
+    "identity_hate"
+  ],
+  "fast_train": false,
+  "n_rows": 111700,
+  "n_features": 50000,
+  "trained_seconds": 43.1
+}

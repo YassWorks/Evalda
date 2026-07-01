@@ -1,0 +1,55 @@
+#!/usr/sbin/nft -f
+# Evalda challenge-VM firewall. Shared across all challenges.
+#
+# Posture (see docs/new/DECISIONS.md): open internet is a *feature*. We do NOT try
+# to wall off the internet. We surgically deny only what actually threatens
+# fairness/safety:
+#   - the IMDS endpoint (defence-in-depth; primary control is IMDSv2 hop-limit 1
+#     + NO instance role, set in Terraform)
+#   - all VPC-internal traffic (our backend, Redis, DB, and other teams' VMs),
+#     while still permitting DNS to the VPC resolver
+# Inbound is also restricted, but the Security Group is the primary inbound control.
+
+flush ruleset
+
+define SERVE_PORT = 8080
+define RFC1918 = { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 }
+
+table inet evalda {
+    chain input {
+        type filter hook input priority 0; policy drop;
+
+        ct state established,related accept
+        ct state invalid drop
+        iif "lo" accept
+        ip protocol icmp accept
+
+        tcp dport 22 accept            # SSH (SG restricts to the participant's IP)
+        tcp dport $SERVE_PORT accept   # the graded serving port (SG restricts to backend)
+    }
+
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+    }
+
+    chain output {
+        type filter hook output priority 0; policy accept;
+
+        ct state established,related accept
+        oif "lo" accept
+
+        # IMDS is NOT handled here on purpose. The control plane disables the metadata
+        # endpoint via ModifyInstanceMetadataOptions right after boot (infra/aws.py) —
+        # root-proof and irreversible from the guest. A host firewall rule couldn't
+        # stop root anyway, and cloud-init needs IMDS during the (participant-less)
+        # boot window, so any nft rule here would be pure redundancy.
+
+        # Permit DNS to the VPC resolver (lives inside RFC1918), then deny the rest
+        # of RFC1918 so the VM cannot reach our control plane or other teams.
+        ip daddr $RFC1918 udp dport 53 accept
+        ip daddr $RFC1918 tcp dport 53 accept
+        ip daddr $RFC1918 drop
+
+        # Everything else (the public internet) is allowed.
+    }
+}

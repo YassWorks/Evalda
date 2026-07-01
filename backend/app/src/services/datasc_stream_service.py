@@ -1,0 +1,126 @@
+from fastapi import WebSocketDisconnect, WebSocket
+import redis.asyncio as aioredis
+import redis.exceptions as redis_exc
+from app.utils.logger import get_logger
+from app.src.db.client import SupabaseDbDepWs, RedisDepWs
+from supabase import AsyncClient
+
+
+logger = get_logger(__name__)
+
+# from worker/tasks.py ("accepted", "rejected").
+TERMINAL_STATUSES = frozenset({"accepted", "rejected"})
+
+# if no message arrives for this many consecutive heartbeat cycles,
+# assume the worker crashed and close the connection.
+MAX_IDLE_HEARTBEATS = 120
+
+
+class DatascStreamService:
+    def __init__(self, redis: aioredis.Redis, db: AsyncClient):
+        self.redis = redis
+        self.db = db
+
+    async def get_verdict_streaming(
+        self,
+        websocket: WebSocket,
+        submission_id: str,
+        user,
+        last_id: str = "0-0",
+    ):
+        """
+        Streams verdict updates.
+        Assumes WebSocket is accepted and user is authenticated by the router.
+        """
+
+        try:
+            response = await (
+                self.db.table("profiles")
+                .select("team_id")
+                .eq("id", user.id)
+                .single()
+                .execute()
+            )
+            team_id = response.data["team_id"]
+
+            submission_response = await (
+                self.db.table("datasc_submissions")
+                .select("team_id")
+                .eq("id", submission_id)
+                .single()
+                .execute()
+            )
+            submission_team_id = submission_response.data["team_id"]
+
+            if team_id != submission_team_id:
+                logger.warning(
+                    f"User {user.id} unauthorized for submission {submission_id}"
+                )
+                await websocket.close(code=1008, reason="Unauthorized Access")
+                return
+
+        except Exception as e:
+            logger.error(f"Error checking team permissions: {e}")
+            await websocket.close(code=1011, reason="Internal Error")
+            return
+
+        # start stream
+        logger.info(f"User {user.id} starting stream for {submission_id}")
+
+        stream_key = f"verdict_stream:{submission_id}"
+        idle_cycles = 0
+
+        try:
+            while True:
+                # read from redis. redis-py v6 defaults socket_timeout to 5s, which can
+                # race the 5s block and raise — treat that (and transient drops) as an
+                # empty cycle so the stream survives instead of dying mid-verdict.
+                try:
+                    response = await self.redis.xread(
+                        streams={stream_key: last_id}, count=5, block=5000
+                    )
+                except (redis_exc.TimeoutError, redis_exc.ConnectionError) as e:
+                    logger.debug(f"Transient redis read on {stream_key}: {e}")
+                    response = None
+
+                if not response:
+                    idle_cycles += 1
+                    if idle_cycles >= MAX_IDLE_HEARTBEATS:
+                        logger.warning(
+                            f"Stream {submission_id} timed out after "
+                            f"{MAX_IDLE_HEARTBEATS} idle cycles. Closing."
+                        )
+                        await websocket.close(code=1011, reason="Stream timed out")
+                        return
+                    await websocket.send_json({"type": "heartbeat"})
+                    continue
+
+                # reset idle counter when we receive data
+                idle_cycles = 0
+
+                for _, messages in response:
+                    for message_id, payload in messages:
+                        # send to client
+                        await websocket.send_json({"id": message_id, "data": payload})
+
+                        # update cursor
+                        last_id = message_id
+
+                        if payload.get("status") in TERMINAL_STATUSES:
+                            logger.info(f"Stream {submission_id} finished.")
+                            await websocket.close()
+                            return
+
+        except WebSocketDisconnect:
+            logger.info(f"Client disconnected from stream {submission_id}")
+        except Exception as e:
+            logger.error(f"Error streaming verdict for {submission_id}: {str(e)}")
+            try:
+                await websocket.close()
+            except:
+                pass
+
+
+def get_datasc_stream_service(redis: RedisDepWs, db: SupabaseDbDepWs) -> DatascStreamService:
+    """Factory function for DatascStreamService dependency injection."""
+    return DatascStreamService(redis, db)

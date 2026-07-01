@@ -1,0 +1,29 @@
+.vscode/
+learning/
+notes
+.agent/
+.gemini/
+exploit.sh
+notes/
+.github/instructions
+.env
+DevBoxLogin.pem
+.mcp.json
+
+# ephemeral model-training venv (serve-sla)
+backend/packer/serve-sla/.trainenv/
+elprod.pem
+
+# packer build outputs (contain account-specific AMI IDs)
+backend/packer/*/manifest*.json
+
+# event data: real team rosters (see *.example.json) and competition datasets
+backend/data/datasc_teams.json
+backend/data/mlops_teams.json
+backend/data/features.csv
+backend/data/labels.csv
+
+# large challenge artifacts — rebuild with train.py in each backend/packer/*/repo
+*.pkl
+backend/packer/*/repo/data/train.csv
+backend/app/src/mlops/holdout_sets/

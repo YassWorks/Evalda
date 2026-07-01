@@ -1,0 +1,21 @@
+
+  ┌────────────────────────────────────────────────────────────────────┐
+  │                  AINS — Model-Serving under SLA                    │
+  └────────────────────────────────────────────────────────────────────┘
+
+  The data-science team shipped a model. Your job: serve it, correct and
+  fast under load, behind ONE HTTP endpoint on port 8080.
+
+    Brief ............. ~/challenge/README.md     (read this first)
+    Handover repo ..... ~/challenge/repo          (the DS team's code + model)
+    API contracts ..... ~/challenge/contracts     (request/response examples)
+    Reference venv .... ~/challenge/repo/.venv    (exact pinned versions, ready)
+
+  Endpoints the grader speaks to:
+    GET  /health   -> {"status": "ok"}   when the model is loaded
+    POST /predict  -> {"predictions": [{"ID": ..., "prediction": ...}]}
+
+  Serve on PORT 8080. Open internet, install any stack. Submissions are
+  limited — pass a local curl before you spend one.
+                                                          ~MYK
+

@@ -1,0 +1,10 @@
+---
+# Base image config: shared tooling + all safety/hardening.
+# Per-challenge playbooks layer their own content on top of the resulting AMI.
+- name: Evalda base AMI
+  hosts: all
+  become: true
+  gather_facts: true
+  roles:
+    - common   # tooling every challenge VM needs
+    - harden   # safety measures shared across all challenges

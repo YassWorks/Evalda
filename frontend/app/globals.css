@@ -1,0 +1,149 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --background: 0 0% 100%;
+        --foreground: 228 40% 16%;
+        --card: 0 0% 100%;
+        --card-foreground: 228 40% 16%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 228 40% 16%;
+        --primary: 174 70% 45%;
+        --primary-foreground: 228 40% 10%;
+        --secondary: 220 20% 96%;
+        --secondary-foreground: 228 40% 16%;
+        --muted: 220 20% 96%;
+        --muted-foreground: 220 10% 46%;
+        --accent: 220 20% 96%;
+        --accent-foreground: 228 40% 16%;
+        --destructive: 0 84.2% 60.2%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 220 15% 90%;
+        --input: 220 15% 90%;
+        --ring: 174 70% 45%;
+        --chart-1: 174 70% 45%;
+        --chart-2: 220 60% 50%;
+        --chart-3: 260 50% 55%;
+        --chart-4: 43 74% 66%;
+        --chart-5: 340 65% 55%;
+        --radius: 0.5rem;
+        --evalda-teal: 174 70% 45%;
+        --evalda-navy: 228 54% 21%;
+    }
+    .dark {
+        --background: 225 50% 6%;
+        --foreground: 210 20% 93%;
+        --card: 224 44% 10%;
+        --card-foreground: 210 20% 93%;
+        --popover: 224 44% 10%;
+        --popover-foreground: 210 20% 93%;
+        --primary: 174 70% 45%;
+        --primary-foreground: 228 50% 8%;
+        --secondary: 224 35% 14%;
+        --secondary-foreground: 210 20% 93%;
+        --muted: 224 35% 14%;
+        --muted-foreground: 220 15% 55%;
+        --accent: 224 35% 14%;
+        --accent-foreground: 210 20% 93%;
+        --destructive: 0 62.8% 30.6%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 224 30% 16%;
+        --input: 224 30% 16%;
+        --ring: 174 70% 45%;
+        --chart-1: 174 70% 50%;
+        --chart-2: 220 70% 55%;
+        --chart-3: 260 60% 60%;
+        --chart-4: 43 80% 65%;
+        --chart-5: 340 75% 60%;
+        --evalda-teal: 174 70% 50%;
+        --evalda-navy: 225 50% 6%;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+/* ── Evalda brand utilities ── */
+
+@layer utilities {
+    .text-gradient-teal {
+        @apply bg-clip-text text-transparent;
+        background-image: linear-gradient(135deg, hsl(174 70% 45%), hsl(190 80% 50%));
+    }
+    .dark .text-gradient-teal {
+        background-image: linear-gradient(135deg, hsl(174 70% 50%), hsl(190 80% 60%));
+    }
+}
+
+/* ── Landing page background grid ── */
+
+.perspective-grid {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 70%);
+}
+
+.perspective-grid::before {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    background-image:
+        linear-gradient(hsl(174 70% 45% / 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, hsl(174 70% 45% / 0.07) 1px, transparent 1px);
+    background-size: 60px 60px;
+    transform: perspective(500px) rotateX(55deg) scale(2.5);
+    transform-origin: center center;
+    animation: grid-drift 20s linear infinite;
+}
+
+.dark .perspective-grid::before {
+    background-image:
+        linear-gradient(hsl(174 70% 50% / 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, hsl(174 70% 50% / 0.08) 1px, transparent 1px);
+}
+
+@keyframes grid-drift {
+    0%   { transform: perspective(500px) rotateX(55deg) scale(2.5) translateY(0); }
+    100% { transform: perspective(500px) rotateX(55deg) scale(2.5) translateY(60px); }
+}
+
+/* ── Floating math symbols ── */
+
+.math-symbol {
+    position: absolute;
+    font-family: 'Times New Roman', 'Cambria Math', serif;
+    opacity: 0;
+    pointer-events: none;
+    animation: float-symbol 18s ease-in-out infinite;
+}
+
+@keyframes float-symbol {
+    0%   { opacity: 0;    transform: translateY(20px) rotate(0deg); }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { opacity: 0;    transform: translateY(-30px) rotate(8deg); }
+}
+
+/* ── Glow effect for cards ── */
+
+.card-glow {
+    position: relative;
+    transition: box-shadow 0.3s ease;
+}
+.card-glow:hover {
+    box-shadow: 0 0 30px -8px hsl(174 70% 45% / 0.15);
+}
+.dark .card-glow:hover {
+    box-shadow: 0 0 40px -8px hsl(174 70% 50% / 0.2);
+}

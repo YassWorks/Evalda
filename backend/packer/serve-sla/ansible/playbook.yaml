@@ -1,0 +1,9 @@
+---
+# serve-sla challenge layer. Assumes the evalda-base AMI (tooling + safety already
+# baked). Only places the team repo and pre-warms it for an instant first boot.
+- name: Evalda serve-sla challenge AMI
+  hosts: all
+  become: true
+  gather_facts: true
+  roles:
+    - challenge

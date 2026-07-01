@@ -1,0 +1,32 @@
+# Build context root for the grader images.
+# Everything here is excluded so the sandbox image carries ONLY what grading needs:
+# shared/grader/*, the challenge's grader/oracle/contract/serving, and its holdout.
+
+# python caches / bytecode
+**/__pycache__/
+**/*.py[cod]
+
+# backend-only orchestration — must never enter the sandbox
+shared/worker.py
+shared/tasks.py
+shared/sandbox.py
+shared/settings.py
+shared/infra/
+
+# Per-image isolation (each grader carries ONLY its own challenge + holdout) is enforced
+# by explicit COPYs in each Dockerfile, NOT here — a single shared .dockerignore can't
+# exclude "the other challenge" for two builds. Don't re-add challenge excludes here:
+# they'd break that challenge's OWN build (it can't COPY files excluded from the context).
+
+# build inputs, docs, notebooks, dev environments, cruft
+**/Dockerfile
+.dockerignore
+**/*.md
+**/*.ipynb
+**/.ipynb_checkpoints/
+**/.pytest_cache/
+**/.trainenv/
+**/.verifyenv/
+**/.git/
+**/.env
+**/*.log

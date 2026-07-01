@@ -1,0 +1,72 @@
+---
+# Assemble the participant package under ~/challenge (brief + contracts + repo) and
+# pre-warm the repo's venv so the participant's clock starts at "serve", not "wait
+# for catboost/lightgbm to download".
+
+- name: Ensure ~/challenge exists
+  ansible.builtin.file:
+    path: /home/ubuntu/challenge
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0755"
+
+- name: Place the DS handover at ~/challenge/repo
+  ansible.builtin.copy:
+    src: /tmp/repo/
+    dest: /home/ubuntu/challenge/repo/
+    remote_src: true
+    owner: ubuntu
+    group: ubuntu
+    mode: preserve
+
+- name: Place the API contracts at ~/challenge/contracts
+  ansible.builtin.copy:
+    src: /tmp/contracts/
+    dest: /home/ubuntu/challenge/contracts/
+    remote_src: true
+    owner: ubuntu
+    group: ubuntu
+    mode: preserve
+
+- name: Place the challenge brief at ~/challenge/README.md
+  ansible.builtin.copy:
+    src: /tmp/challenge-README.md
+    dest: /home/ubuntu/challenge/README.md
+    remote_src: true
+    owner: ubuntu
+    group: ubuntu
+    mode: "0644"
+
+- name: Remove the staged copies
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /tmp/repo
+    - /tmp/contracts
+    - /tmp/challenge-README.md
+
+# Pre-bake a Python 3.11 venv with the exact pinned deps (uv fetches 3.11 itself).
+# Reproducing the shipped pickles requires these versions; baking them avoids a slow
+# first install and guarantees the right ones are present.
+- name: Pre-build the reference venv
+  ansible.builtin.shell: |
+    set -e
+    export PATH="/home/ubuntu/.local/bin:$PATH"
+    cd /home/ubuntu/challenge/repo
+    uv venv --python 3.11 .venv
+    uv pip install --python .venv/bin/python -r requirements.txt
+    uv cache clean
+  args:
+    creates: /home/ubuntu/challenge/repo/.venv
+  become: true
+  become_user: ubuntu
+
+- name: Install the welcome MOTD
+  ansible.builtin.copy:
+    src: motd
+    dest: /etc/motd
+    owner: root
+    group: root
+    mode: "0644"

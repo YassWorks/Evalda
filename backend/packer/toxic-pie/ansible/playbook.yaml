@@ -1,0 +1,10 @@
+---
+# toxic-pie challenge layer. Assumes the evalda-base AMI (tooling + safety already
+# baked). Places the team repo, installs Airflow 3 + the model deps into one venv,
+# configures auth, and brings up the Airflow services so the box boots ready to use.
+- name: Evalda toxic-pie challenge AMI
+  hosts: all
+  become: true
+  gather_facts: true
+  roles:
+    - challenge

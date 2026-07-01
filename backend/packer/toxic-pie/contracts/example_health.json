@@ -1,0 +1,4 @@
+{
+  "_note": "GET /health (through your reverse proxy on 8080). Return 200 with this body only when the whole stack is up: proxy routing, /store-data, and the Airflow webserver/scheduler ready to accept a run. The grader polls this before grading and aborts if it never goes green.",
+  "status": "ok"
+}
