@@ -1,0 +1,23 @@
+# Evalda AI-tooling blocklist (appended to /etc/hosts).
+#
+# DELIBERATE WEAK CONTROL — a deterrent, not a guarantee. Per DECISIONS.md, blocking
+# AI endpoints is largely theatre: a tunnel/VPN, a direct IP, a private mirror, or the
+# participant's own laptop all defeat it, and open-weight local models need no endpoint
+# at all. The challenge is designed to be defensible *despite* AI (hidden holdout +
+# grader-measured timing). This list signals intent and stops the laziest path.
+0.0.0.0 api.anthropic.com
+0.0.0.0 claude.ai
+0.0.0.0 console.anthropic.com
+0.0.0.0 statsig.anthropic.com
+0.0.0.0 api.openai.com
+0.0.0.0 chatgpt.com
+0.0.0.0 chat.openai.com
+0.0.0.0 api.githubcopilot.com
+0.0.0.0 copilot-proxy.githubusercontent.com
+0.0.0.0 default.exp-tas.com
+0.0.0.0 api2.cursor.sh
+0.0.0.0 api3.cursor.sh
+0.0.0.0 download.cursor.sh
+0.0.0.0 server.codeium.com
+0.0.0.0 inference.codeium.com
+0.0.0.0 generativelanguage.googleapis.com

@@ -1,0 +1,9 @@
+{
+  "_note": "POST /store-data (through your reverse proxy on 8080). The grader sends a batch of comments and a batch_id; your endpoint must land it where your DAG reads it. The grader then triggers toxicity_pipeline via the Airflow REST API with the same batch_id in the run conf.",
+  "batch_id": "b-0001",
+  "comments": [
+    { "id": "c1", "comment_text": "thanks for the help, really appreciate it" },
+    { "id": "c2", "comment_text": "you are a complete idiot and everyone hates you" },
+    { "id": "c3", "comment_text": "the meeting is moved to 3pm tomorrow" }
+  ]
+}

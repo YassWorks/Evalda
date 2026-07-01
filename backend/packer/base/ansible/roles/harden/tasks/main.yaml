@@ -1,0 +1,30 @@
+---
+# Safety measures shared by every challenge VM. See files/evalda.nft and
+# files/ai-blocklist.hosts for the rationale (and honest limits) of each control.
+
+- name: Install nftables ruleset (IMDS + VPC-internal egress deny)
+  ansible.builtin.copy:
+    src: evalda.nft
+    dest: /etc/nftables.conf
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Enable nftables at boot
+  ansible.builtin.systemd:
+    name: nftables
+    enabled: true
+    state: started
+
+- name: Apply AI-tooling blocklist to /etc/hosts (best-effort deterrent)
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    block: "{{ lookup('ansible.builtin.file', 'ai-blocklist.hosts') }}"
+    marker: "# {mark} EVALDA AI BLOCKLIST"
+
+# Keep cloud-init from rewriting /etc/hosts and dropping our blocklist on reboot.
+- name: Stop cloud-init from managing /etc/hosts
+  ansible.builtin.lineinfile:
+    path: /etc/cloud/cloud.cfg
+    regexp: '^\s*-\s*update_etc_hosts'
+    state: absent

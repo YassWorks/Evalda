@@ -1,0 +1,148 @@
+---
+# Assemble the participant package under ~/challenge, install Airflow 3 + the model deps
+# into one pre-warmed venv, configure auth + the DAGs folder, and enable the Airflow
+# services so the box boots into a running stack. The participant's job is then just to
+# fix the broken DAG and put a reverse proxy on 8080, the runtime is already up.
+
+- name: Fixed Airflow admin password (must match the backend's MLOPS_TP_AIRFLOW_PASSWORD)
+  ansible.builtin.set_fact:
+    airflow_admin_password: "evalda-grader-pw"
+
+- name: Ensure ~/challenge exists
+  ansible.builtin.file:
+    path: /home/ubuntu/challenge
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0755"
+
+- name: Place the DS handover at ~/challenge/repo
+  ansible.builtin.copy:
+    src: /tmp/repo/
+    dest: /home/ubuntu/challenge/repo/
+    remote_src: true
+    owner: ubuntu
+    group: ubuntu
+    mode: preserve
+
+- name: Place the API contracts at ~/challenge/contracts
+  ansible.builtin.copy:
+    src: /tmp/contracts/
+    dest: /home/ubuntu/challenge/contracts/
+    remote_src: true
+    owner: ubuntu
+    group: ubuntu
+    mode: preserve
+
+- name: Place the challenge brief at ~/challenge/README.md
+  ansible.builtin.copy:
+    src: /tmp/challenge-README.md
+    dest: /home/ubuntu/challenge/README.md
+    remote_src: true
+    owner: ubuntu
+    group: ubuntu
+    mode: "0644"
+
+- name: Remove the staged copies
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /tmp/repo
+    - /tmp/contracts
+    - /tmp/challenge-README.md
+
+# The landing zone the participant's /store-data must write into and the DAG reads from.
+# The Airflow services get TOXIC_LANDING_DIR pointed here (the starter DAG's settings
+# ignores it on purpose, that's one of the planted bugs).
+- name: Create the batch landing directory
+  ansible.builtin.file:
+    path: /home/ubuntu/challenge/landing
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0775"
+
+# One venv with BOTH Airflow 3.0.3 (pinned via the official constraints) and the model
+# deps, the DAG scores in-process so they must share an interpreter. Verified to coexist.
+- name: Pre-build the Airflow + model venv
+  ansible.builtin.shell: |
+    set -e
+    export PATH="/home/ubuntu/.local/bin:$PATH"
+    cd /home/ubuntu/challenge/repo
+    uv venv --python 3.11 .venv
+    uv pip install --python .venv/bin/python "apache-airflow==3.0.3" \
+      --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.0.3/constraints-3.11.txt"
+    uv pip install --python .venv/bin/python -r requirements.txt
+    uv cache clean
+  args:
+    creates: /home/ubuntu/challenge/repo/.venv/bin/airflow
+  become: true
+  become_user: ubuntu
+
+- name: Create AIRFLOW_HOME
+  ansible.builtin.file:
+    path: /home/ubuntu/airflow
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0755"
+
+- name: Install the Airflow environment file
+  ansible.builtin.copy:
+    src: airflow.env
+    dest: /etc/airflow.env
+    owner: root
+    group: root
+    mode: "0644"
+
+# SimpleAuthManager reads this file and does NOT overwrite a pre-existing one, so baking
+# it pins a known admin password the grader can log in with (POST /auth/token).
+- name: Pin the Airflow admin password
+  ansible.builtin.copy:
+    dest: /home/ubuntu/airflow/simple_auth_manager_passwords.json.generated
+    content: "{{ {'admin': airflow_admin_password} | to_json }}\n"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0640"
+
+- name: Initialise the Airflow metadata DB (SQLite, baked into the image)
+  ansible.builtin.shell: |
+    set -e
+    /home/ubuntu/challenge/repo/.venv/bin/airflow db migrate
+  environment:
+    AIRFLOW_HOME: /home/ubuntu/airflow
+  args:
+    creates: /home/ubuntu/airflow/airflow.db
+  become: true
+  become_user: ubuntu
+
+- name: Install the Airflow systemd units
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - airflow-apiserver.service
+    - airflow-scheduler.service
+    - airflow-dag-processor.service
+
+- name: Enable the Airflow services (start on boot)
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    daemon_reload: true
+  loop:
+    - airflow-apiserver.service
+    - airflow-scheduler.service
+    - airflow-dag-processor.service
+
+- name: Install the welcome MOTD
+  ansible.builtin.copy:
+    src: motd
+    dest: /etc/motd
+    owner: root
+    group: root
+    mode: "0644"

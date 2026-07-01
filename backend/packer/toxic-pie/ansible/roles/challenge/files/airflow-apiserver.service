@@ -1,0 +1,18 @@
+[Unit]
+Description=Airflow API server (REST API + UI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+EnvironmentFile=/etc/airflow.env
+WorkingDirectory=/home/ubuntu/challenge/repo
+# Internal port 8081. Port 8080 is reserved for the participant's reverse proxy, which
+# fronts this API plus their own /health and /store-data.
+ExecStart=/home/ubuntu/challenge/repo/.venv/bin/airflow api-server -p 8081
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

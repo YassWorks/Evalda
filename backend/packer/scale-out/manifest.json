@@ -1,0 +1,14 @@
+{
+  "builds": [
+    {
+      "name": "scale_out",
+      "builder_type": "amazon-ebs",
+      "build_time": 1782471377,
+      "files": null,
+      "artifact_id": "eu-north-1:ami-03d45049befe09f3a",
+      "packer_run_uuid": "0fc994d8-af11-7670-d025-176dd53457ec",
+      "custom_data": null
+    }
+  ],
+  "last_run_uuid": "0fc994d8-af11-7670-d025-176dd53457ec"
+}

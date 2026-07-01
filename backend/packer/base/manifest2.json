@@ -1,0 +1,14 @@
+{
+  "builds": [
+    {
+      "name": "base",
+      "builder_type": "amazon-ebs",
+      "build_time": 1782471188,
+      "files": null,
+      "artifact_id": "eu-north-1:ami-0d6350fc5c2f7d9b1",
+      "packer_run_uuid": "4861280b-894f-1c04-7a09-635381e1a27d",
+      "custom_data": null
+    }
+  ],
+  "last_run_uuid": "4861280b-894f-1c04-7a09-635381e1a27d"
+}

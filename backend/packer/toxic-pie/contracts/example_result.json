@@ -1,0 +1,13 @@
+{
+  "_note": "The final analytic, read by the grader from the last task's XCom return_value. Each comment is reduced to a single category (none if its max label probability < 0.5, else the argmax label, ties by the order below); the result is the proportion of comments per category over the batch, summing to 1.",
+  "categories": ["none", "toxic", "severe_toxic", "obscene", "threat", "insult", "identity_hate"],
+  "distribution": {
+    "none": 0.92,
+    "toxic": 0.06,
+    "obscene": 0.015,
+    "threat": 0.0025,
+    "severe_toxic": 0.0,
+    "insult": 0.0,
+    "identity_hate": 0.0
+  }
+}

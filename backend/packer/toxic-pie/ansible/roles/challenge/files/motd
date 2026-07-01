@@ -1,0 +1,34 @@
+
+  ┌────────────────────────────────────────────────────────────────────┐
+  │              AINS — The Toxicity Analytics Pipeline                │
+  └────────────────────────────────────────────────────────────────────┘
+
+  The data-science team shipped a toxicity model and a half-built Airflow
+  pipeline. It's broken. Fix it so a run produces the right class-distribution
+  pie, then put ONE reverse proxy on port 8080 in front of everything.
+
+    Brief ............. ~/challenge/README.md      (read this first)
+    Handover repo ..... ~/challenge/repo           (model + the broken DAG)
+    Broken DAG ........ ~/challenge/repo/dags      (your main job)
+    API contracts ..... ~/challenge/contracts
+    Batch landing ..... ~/challenge/landing        ($TOXIC_LANDING_DIR)
+
+  Already running for you (systemd, auto-starts on boot):
+    airflow-apiserver ....... REST API + UI on 127.0.0.1:8081
+    airflow-scheduler ....... runs the tasks
+    airflow-dag-processor ... parses ~/challenge/repo/dags
+    
+    check:  systemctl status 'airflow-*'   logs: journalctl -u airflow-scheduler
+
+  Airflow login (UI + REST):  admin / evalda-grader-pw
+
+  You build the reverse proxy on PORT 8080, the only port the grader reaches.
+  Route it to:
+    GET  /health      -> your readiness signal (200 {"status":"ok"} when up)
+    POST /store-data  -> your handler; land the batch in $TOXIC_LANDING_DIR
+    /auth/*  /api/*   -> the Airflow API on 127.0.0.1:8081
+
+  The grader logs into Airflow, triggers the pipeline, watches task states,
+  and reads the final distribution from XCom. Submissions are limited.
+                                                          
+                                                                 ~MYK

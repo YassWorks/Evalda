@@ -1,0 +1,15 @@
+.vscode/
+learning/
+notes
+.agent/
+.gemini/
+exploit.sh
+notes/
+.github/instructions
+.env
+DevBoxLogin.pem
+.mcp.json
+
+# ephemeral model-training venv (serve-sla)
+backend/packer/serve-sla/.trainenv/
+elprod.pem

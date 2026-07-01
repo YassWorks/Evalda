@@ -1,0 +1,24 @@
+
+  ┌────────────────────────────────────────────────────────────────────┐
+  │            AINS — Inference Engine: Optimize & Scale-Out           │
+  └────────────────────────────────────────────────────────────────────┘
+
+  The data-science team shipped a model. Your job: serve it correct and
+  fast under bursty concurrent load — across multiple replicas, with shared
+  state that agrees — behind ONE HTTP endpoint on port 8080.
+
+    Brief ............. ~/challenge/README.md     (read this first)
+    Handover repo ..... ~/challenge/repo          (the DS team's code + model)
+    API contracts ..... ~/challenge/contracts     (request/response/query)
+    Reference venv .... ~/challenge/repo/.venv    (exact pinned versions, ready)
+
+  Endpoints the grader speaks to:
+    GET  /health   -> {"status": "ok"}   when the service is ready
+    POST /predict  -> {"predictions": [{"ID": ..., "prediction": ...}]}
+    GET  /query    -> {"buckets": {...}, "count": ...}   (the shared ledger)
+
+  Serve on PORT 8080. Open internet, install any stack (nginx, k3s, ...).
+  Submissions are limited — pass a local curl before you spend one.
+                                                          
+                                                                    ~MYK
+

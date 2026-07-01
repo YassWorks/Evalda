@@ -1,0 +1,14 @@
+{
+  "builds": [
+    {
+      "name": "serve_sla",
+      "builder_type": "amazon-ebs",
+      "build_time": 1782471713,
+      "files": null,
+      "artifact_id": "eu-north-1:ami-06fdd5ff9575dec97",
+      "packer_run_uuid": "da8bd9d6-c2a1-fc12-c345-bb6c738bffb8",
+      "custom_data": null
+    }
+  ],
+  "last_run_uuid": "da8bd9d6-c2a1-fc12-c345-bb6c738bffb8"
+}

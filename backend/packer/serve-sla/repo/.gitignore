@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.cache/
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+catboost_info/
+# keep models/ — that's the bundle we ship

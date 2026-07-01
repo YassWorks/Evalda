@@ -1,0 +1,44 @@
+{
+    "instances": [
+        {
+            "ID": 4,
+            "eid": 100231,
+            "k": 17,
+            "v": 5,
+            "Driver": "DAM",
+            "Compound": "MEDIUM",
+            "Race": "Pre-Season Testing",
+            "Year": 2023,
+            "PitStop": 0,
+            "LapNumber": 6,
+            "Stint": 1,
+            "TyreLife": 6.0,
+            "Position": 7,
+            "LapTime (s)": 94.086,
+            "LapTime_Delta": 0.146,
+            "Cumulative_Degradation": -5.869,
+            "RaceProgress": 0.1153846153846153,
+            "Position_Change": 0.0
+        },
+        {
+            "ID": 1,
+            "eid": 100232,
+            "k": 88,
+            "v": -3,
+            "Driver": "D060",
+            "Compound": "WET",
+            "Race": "Monaco Grand Prix",
+            "Year": 2022,
+            "PitStop": 1,
+            "LapNumber": 4,
+            "Stint": 1,
+            "TyreLife": 4.0,
+            "Position": 6,
+            "LapTime (s)": 99.949,
+            "LapTime_Delta": 13.693,
+            "Cumulative_Degradation": 52.528,
+            "RaceProgress": 0.0555555555555555,
+            "Position_Change": 3.0
+        }
+    ]
+}

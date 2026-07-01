@@ -1,0 +1,9 @@
+variable,description,type
+id,Unique comment identifier,ID
+comment_text,Raw user comment text,Text
+toxic,Comment is toxic,Label
+severe_toxic,Comment is severely toxic,Label
+obscene,Comment contains obscene content,Label
+threat,Comment contains a threat,Label
+insult,Comment contains an insult,Label
+identity_hate,Comment contains identity-based hate,Label

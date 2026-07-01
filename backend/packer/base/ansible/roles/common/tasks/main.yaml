@@ -1,0 +1,112 @@
+---
+# Shared tooling for every challenge VM. Bake it in so first boot is instant and
+# no heavy install happens on the participant's clock.
+
+- name: Wait for any boot-time apt lock to clear
+  ansible.builtin.shell: while fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1; do sleep 2; done
+  changed_when: false
+
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name:
+      - build-essential
+      - git
+      - curl
+      - wget
+      - jq
+      - htop
+      - unzip
+      - ca-certificates
+      - nftables
+      - python3-pip
+    state: present
+
+# --- Docker (participants commonly containerise their serving stack) ---
+- name: Add Docker GPG key
+  ansible.builtin.apt_key:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    keyring: /etc/apt/keyrings/docker.gpg
+    state: present
+
+- name: Add Docker apt repo
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu jammy stable"
+    state: present
+    filename: docker
+
+- name: Install Docker engine
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-compose-plugin
+    state: present
+    update_cache: true
+
+- name: Enable Docker
+  ansible.builtin.systemd:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Add ubuntu user to docker group
+  ansible.builtin.user:
+    name: ubuntu
+    groups: docker
+    append: true
+
+# --- uv (fast Python/venv manager; can fetch any Python on demand) ---
+- name: Install uv for the ubuntu user
+  ansible.builtin.shell: curl -LsSf https://astral.sh/uv/install.sh | sh
+  args:
+    creates: /home/ubuntu/.local/bin/uv
+  become: true
+  become_user: ubuntu
+
+# --- Swap (ML libraries are memory-hungry at import/load time) ---
+- name: Create swap file
+  ansible.builtin.command: fallocate -l 4G /swapfile
+  args:
+    creates: /swapfile
+
+- name: Secure swap file
+  ansible.builtin.file:
+    path: /swapfile
+    mode: "0600"
+
+- name: Format swap file
+  ansible.builtin.command: mkswap /swapfile
+  register: mkswap_out
+  changed_when: "'Setting up swapspace' in mkswap_out.stdout"
+  failed_when: mkswap_out.rc != 0 and 'already' not in mkswap_out.stderr
+
+- name: Enable swap in fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    line: "/swapfile none swap sw 0 0"
+    state: present
+
+# --- Clean login: show ONLY our /etc/motd, none of Ubuntu's dynamic banner ---
+# (the welcome header, sysinfo table, update counts, release-upgrade nag, ESM ads).
+- name: Disable Ubuntu dynamic MOTD scripts
+  ansible.builtin.shell: chmod -x /etc/update-motd.d/* || true
+  changed_when: false
+
+- name: Disable motd-news
+  ansible.builtin.systemd:
+    name: motd-news.timer
+    enabled: false
+    state: stopped
+  failed_when: false
+
+- name: Suppress the "Last login" line on SSH
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?PrintLastLog'
+    line: "PrintLastLog no"

@@ -1,0 +1,16 @@
+[Unit]
+Description=Airflow DAG processor (parses the dags folder)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+EnvironmentFile=/etc/airflow.env
+WorkingDirectory=/home/ubuntu/challenge/repo
+ExecStart=/home/ubuntu/challenge/repo/.venv/bin/airflow dag-processor
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

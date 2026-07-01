@@ -1,0 +1,11 @@
+# Infra files are parsed by Linux tools / copied verbatim onto Linux VMs.
+# Force LF regardless of the checkout OS so CRLF can never break nftables,
+# /etc/hosts, shell, or the build.
+*.nft   text eol=lf
+*.hosts text eol=lf
+*.sh    text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.tf    text eol=lf
+*.hcl   text eol=lf
+packer/**/ansible/**/files/** text eol=lf
