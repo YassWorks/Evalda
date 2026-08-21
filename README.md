@@ -1,3 +1,5 @@
+
+
 <div align="center">
 
 <div align="center">
@@ -143,7 +145,7 @@ classDef cloud fill:#844FBA,stroke:#fff,stroke-width:2px,color:#fff;
 ### Prerequisites
 
 - Docker and Docker Compose
-- Node.js 18+
+- Node.js 20+
 - A [Supabase](https://supabase.com) project (free tier works)
 - For the MLOps track only: an AWS account, Terraform, and Packer
 
